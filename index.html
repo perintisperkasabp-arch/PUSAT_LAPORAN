@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pusat Laporan · Body Paint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0e10;
+    --panel: #141518;
+    --line: #26282d;
+    --line-2: #34373e;
+    --text: #e8e6e1;
+    --muted: #7c7f86;
+    --accent: #ff6a1a;      /* oranye cat / safety orange */
+    --accent-dim: #ff6a1a22;
+    --ok: #b5e655;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --head: "Barlow Condensed", "Arial Narrow", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    grid-template-rows: 54px 1fr 30px;
+    grid-template-areas: "top top" "rail stage" "foot foot";
+    overflow: hidden;
+    /* grid teknis halus di latar */
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+  }
+  body.rail-off { grid-template-columns: 0 1fr; }
+
+  /* ================= TOP BAR ================= */
+  .top {
+    grid-area: top;
+    display: flex; align-items: stretch;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line-2);
+  }
+  .brand {
+    width: 290px; flex-shrink: 0;
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 20px;
+    border-right: 1px solid var(--line-2);
+  }
+  .brand-mark {
+    width: 22px; height: 22px; position: relative;
+    border: 2px solid var(--accent);
+    transform: skewX(-12deg);
+  }
+  .brand-mark::after {
+    content: ""; position: absolute; inset: 4px;
+    background: var(--accent);
+  }
+  .brand h1 {
+    font-family: var(--head); font-weight: 700;
+    font-size: 20px; letter-spacing: .14em; text-transform: uppercase;
+  }
+  .brand h1 span { color: var(--accent); }
+
+  .crumb {
+    flex: 1; display: flex; align-items: center; gap: 14px;
+    padding: 0 20px; min-width: 0;
+  }
+  .icon-btn {
+    background: none; border: 1px solid var(--line-2); color: var(--text);
+    width: 32px; height: 32px; cursor: pointer; font-family: var(--mono);
+    display: grid; place-items: center; font-size: 14px;
+    transition: border-color .15s, color .15s;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .crumb .code { color: var(--accent); font-size: 12px; letter-spacing: .1em; }
+  .crumb .title {
+    font-family: var(--head); font-weight: 600; font-size: 22px;
+    letter-spacing: .06em; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .top-right { display: flex; align-items: center; gap: 18px; padding: 0 20px; border-left: 1px solid var(--line-2); }
+  .clock { font-size: 13px; letter-spacing: .08em; color: var(--muted); }
+  .clock b { color: var(--text); font-weight: 500; }
+  .ext {
+    font-family: var(--head); font-weight: 600; font-size: 14px; letter-spacing: .12em;
+    text-transform: uppercase; text-decoration: none; color: var(--bg); white-space: nowrap;
+    background: var(--accent); padding: 7px 14px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    transition: filter .15s;
+  }
+  .ext:hover { filter: brightness(1.15); }
+
+  /* ================= RAIL / MENU ================= */
+  .rail {
+    grid-area: rail;
+    background: var(--bg);
+    border-right: 1px solid var(--line-2);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .rail-label {
+    font-size: 11px; color: var(--muted); letter-spacing: .2em;
+    padding: 22px 20px 12px; display: flex; justify-content: space-between;
+  }
+  .rail nav { flex: 1; overflow-y: auto; }
+  .item {
+    width: 100%; background: none; border: none; color: var(--text);
+    text-align: left; cursor: pointer; font-family: var(--mono);
+    display: grid; grid-template-columns: 44px 1fr auto; align-items: center;
+    padding: 16px 20px; border-top: 1px solid var(--line);
+    position: relative; transition: background .15s;
+  }
+  .item:last-child { border-bottom: 1px solid var(--line); }
+  .item::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--accent); transform: scaleY(0); transition: transform .2s;
+  }
+  .item:hover { background: #ffffff06; }
+  .item.on { background: var(--accent-dim); }
+  .item.on::before { transform: scaleY(1); }
+  .item .no { font-size: 12px; color: var(--muted); }
+  .item.on .no { color: var(--accent); }
+  .item .nm {
+    font-family: var(--head); font-weight: 600; font-size: 19px;
+    letter-spacing: .06em; text-transform: uppercase; display: block;
+  }
+  .item .dm { font-size: 10.5px; color: var(--muted); display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item > span:nth-child(2) { min-width: 0; }
+  .item .key {
+    font-size: 10px; color: var(--muted); border: 1px solid var(--line-2);
+    padding: 2px 6px;
+  }
+  .rail-note {
+    padding: 16px 20px; font-size: 10.5px; color: var(--muted); line-height: 1.7;
+    border-top: 1px solid var(--line-2);
+  }
+  .rail-note kbd { color: var(--text); border: 1px solid var(--line-2); padding: 0 4px; font-family: var(--mono); }
+
+  /* ================= STAGE / FRAME ================= */
+  .stage { grid-area: stage; position: relative; padding: 18px; min-width: 0; min-height: 0; }
+  .frame-wrap {
+    position: relative; height: 100%;
+    background: var(--panel);
+    border: 1px solid var(--line-2);
+  }
+  /* sudut siku-siku seperti bingkai bidik */
+  .corner { position: absolute; width: 16px; height: 16px; border-color: var(--accent); border-style: solid; z-index: 3; pointer-events: none; }
+  .c1 { top: -5px; left: -5px; border-width: 2px 0 0 2px; }
+  .c2 { top: -5px; right: -5px; border-width: 2px 2px 0 0; }
+  .c3 { bottom: -5px; left: -5px; border-width: 0 0 2px 2px; }
+  .c4 { bottom: -5px; right: -5px; border-width: 0 2px 2px 0; }
+
+  iframe { width: 100%; height: 100%; border: none; display: block; background: #fff; }
+
+  .loader {
+    position: absolute; inset: 0; z-index: 2;
+    background: var(--panel);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    transition: opacity .35s;
+  }
+  .loader.hide { opacity: 0; pointer-events: none; }
+  .loader .bar { width: 220px; height: 2px; background: var(--line-2); overflow: hidden; position: relative; }
+  .loader .bar::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 40%;
+    background: var(--accent); animation: slide 1s ease-in-out infinite;
+  }
+  .loader p { font-size: 11px; letter-spacing: .25em; color: var(--muted); text-transform: uppercase; }
+  .loader p b { color: var(--text); font-weight: 500; }
+  @keyframes slide { from { left: -40%; } to { left: 100%; } }
+
+  /* ================= FOOTER ================= */
+  .foot {
+    grid-area: foot; display: flex; align-items: center; gap: 22px;
+    padding: 0 20px; font-size: 10.5px; color: var(--muted); letter-spacing: .1em;
+    border-top: 1px solid var(--line-2); background: var(--bg);
+  }
+  .dot { display: inline-block; width: 6px; height: 6px; background: var(--ok); margin-right: 8px; vertical-align: 1px; }
+  .foot .sp { flex: 1; }
+
+  /* ================= MOBILE ================= */
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 50px auto 1fr; grid-template-areas: "top" "rail" "stage"; }
+    body.rail-off { grid-template-columns: 1fr; }
+    .brand { width: auto; border-right: none; padding: 0 14px; }
+    .crumb, .clock, #toggle, .rail-label, .rail-note, .foot, .item .key, .item .dm { display: none; }
+    .top-right { border-left: none; margin-left: auto; padding: 0 12px; }
+    .rail { border-right: none; border-bottom: 1px solid var(--line-2); }
+    .rail nav { display: flex; overflow-x: auto; }
+    .item { grid-template-columns: auto auto; gap: 8px; padding: 12px 16px; border-top: none; border-bottom: none !important; border-right: 1px solid var(--line); white-space: nowrap; width: auto; }
+    .item::before { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 3px; transform: scaleX(0); }
+    .item.on::before { transform: scaleX(1); }
+    .item .nm { font-size: 16px; }
+    .stage { padding: 10px; }
+    .ext { font-size: 12px; padding: 6px 12px; }
+    .brand h1 { font-size: 17px; letter-spacing: .1em; }
+    .top-right { padding: 0 10px 0 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <h1>Pusat <span>Laporan</span></h1>
+  </div>
+  <div class="crumb">
+    <button class="icon-btn" id="toggle" title="Sembunyikan / tampilkan menu">◧</button>
+    <span class="code" id="code">01</span>
+    <span class="title" id="title">—</span>
+  </div>
+  <div class="top-right">
+    <span class="clock" id="clock"></span>
+    <a class="ext" id="ext" href="#" target="_blank" rel="noopener">Tab baru ↗</a>
+  </div>
+</header>
+
+<aside class="rail">
+  <div class="rail-label"><span>LAPORAN</span><span id="count"></span></div>
+  <nav id="menu"></nav>
+  <div class="rail-note">
+    Pintasan: tekan <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> untuk pindah laporan,
+    <kbd>M</kbd> untuk sembunyikan menu.
+  </div>
+</aside>
+
+<main class="stage">
+  <div class="frame-wrap">
+    <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+    <div class="loader" id="loader">
+      <div class="bar"></div>
+      <p>Memuat <b id="loadName"></b></p>
+    </div>
+    <iframe id="frame" title="Laporan"></iframe>
+  </div>
+</main>
+
+<footer class="foot">
+  <span><i class="dot"></i>TERHUBUNG</span>
+  <span id="src"></span>
+  <span class="sp"></span>
+  <span id="date"></span>
+</footer>
+
+<script>
+/* =========================================================
+   DAFTAR LAPORAN — urutan pertama = yang tampil saat dibuka.
+   Tambah / ubah baris di sini saja.
+   ========================================================= */
+const LAPORAN = [
+  { nama: "Dashboard", url: "https://perintis-dashboard.vercel.app/" },
+  { nama: "PTM",       url: "https://perintis-body-paint.vercel.app/" },
+  { nama: "PSFU",      url: "https://psfu-body-paint.vercel.app/" },
+];
+
+const $ = id => document.getElementById(id);
+const frame = $("frame"), loader = $("loader");
+const pad = n => String(n).padStart(2, "0");
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const host = u => new URL(u).host;
+
+$("count").textContent = pad(LAPORAN.length);
+
+LAPORAN.forEach((l, i) => {
+  const b = document.createElement("button");
+  b.className = "item";
+  b.dataset.i = i;
+  b.innerHTML = `
+    <span class="no">${pad(i + 1)}</span>
+    <span><span class="nm">${l.nama}</span><span class="dm">${host(l.url)}</span></span>
+    <span class="key">${i < 9 ? i + 1 : ""}</span>`;
+  b.onclick = () => buka(i);
+  $("menu").appendChild(b);
+});
+
+let aktif = -1;
+function buka(i) {
+  if (i === aktif || !LAPORAN[i]) return;
+  aktif = i;
+  const l = LAPORAN[i];
+  loader.classList.remove("hide");
+  $("loadName").textContent = l.nama;
+  frame.src = l.url;
+  $("code").textContent = pad(i + 1);
+  $("title").textContent = "Laporan " + l.nama;
+  $("ext").href = l.url;
+  $("src").textContent = "SUMBER: " + host(l.url).toUpperCase();
+  document.title = l.nama + " · Pusat Laporan";
+  history.replaceState(null, "", "#" + slug(l.nama));
+  document.querySelectorAll(".item").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+}
+frame.addEventListener("load", () => loader.classList.add("hide"));
+
+$("toggle").onclick = () => document.body.classList.toggle("rail-off");
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= LAPORAN.length) buka(n - 1);
+  if (e.key.toLowerCase() === "m") document.body.classList.toggle("rail-off");
+});
+
+/* Jam & tanggal WIB */
+function tick() {
+  const now = new Date();
+  const jam = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false });
+  $("clock").innerHTML = `<b>${jam.replace(/\./g, ":")}</b> WIB`;
+  $("date").textContent = now.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "2-digit", month: "long", year: "numeric" }).toUpperCase();
+}
+tick(); setInterval(tick, 1000);
+
+/* Buka laporan dari link (#ptm, #psfu) atau default: urutan pertama (Dashboard) */
+const dariLink = LAPORAN.findIndex(l => "#" + slug(l.nama) === location.hash);
+buka(dariLink >= 0 ? dariLink : 0);
+</script>
+</body>
+</html>
